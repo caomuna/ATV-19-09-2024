@@ -1,143 +1,60 @@
-<!DOCTYPE html>
-<html lang="en">
-
+<!doctype html>
+<html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Token Management</title>
-  <link rel="stylesheet" href="main.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Demonstração de autenticação segura com Node.js, Express, JWT e SQLite.">
+  <title>AuthLab — Autenticação segura</title>
+  <link rel="stylesheet" href="/main.css">
+  <script src="/app.js" defer></script>
 </head>
-
 <body>
-  <h1>Token Management</h1>
-  <p>Abra o console do navegador para ver os logs</p>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="AuthLab início"><span class="brand-mark">A</span><span>auth<span class="brand-light">lab</span></span></a>
+    <span class="topbar-note"><span class="status-dot"></span> Ambiente de demonstração</span>
+  </header>
 
-  <form id="login-form">
-    <div>
-      <label for="username">Username:</label>
-      <input type="text" id="username" name="username" required>
-    </div>
-    <div>
-      <label for="password">Password:</label>
-      <input type="password" id="password" name="password" required>
-    </div>
-    <button type="submit">Login</button>
-  </form>
+  <main class="layout">
+    <section class="intro">
+      <div class="eyebrow"><span class="eyebrow-line"></span> PROJETO DE AUTENTICAÇÃO</div>
+      <h1>Identidade digital.<br><span>Proteção em cada acesso.</span></h1>
+      <p class="intro-copy">Uma demonstração prática de autenticação com tokens, sessões controladas e armazenamento seguro de credenciais.</p>
+      <div class="feature-list">
+        <div class="feature"><span class="feature-icon">01</span><div><strong>Autenticação com JWT</strong><small>Tokens assinados e com expiração</small></div></div>
+        <div class="feature"><span class="feature-icon">02</span><div><strong>Senhas protegidas</strong><small>Hash com bcrypt — nunca em texto puro</small></div></div>
+        <div class="feature"><span class="feature-icon">03</span><div><strong>Sessões revogáveis</strong><small>Logout invalida a sessão no servidor</small></div></div>
+      </div>
+      <div class="tech-stack"><span>NODE.JS</span><i></i><span>EXPRESS</span><i></i><span>TYPESCRIPT</span><i></i><span>SQLITE</span></div>
+    </section>
 
-  <button class="get-token">Get Token User</button>
-  <button class="get-users">Get Users</button>
-  <button class="logout">Logout</button>
+    <section class="auth-card" aria-label="Área de autenticação">
+      <div class="card-topline"><span class="secure-label"><span class="lock-icon">◆</span> CONEXÃO PROTEGIDA</span><span class="card-index">AUTH / 01</span></div>
+      <div id="auth-view">
+        <div class="card-heading"><p class="kicker" id="form-kicker">BEM-VINDO DE VOLTA</p><h2 id="form-title">Acesse sua conta</h2><p id="form-description">Entre com suas credenciais para continuar.</p></div>
+        <div class="tabs" role="tablist" aria-label="Tipo de acesso"><button class="tab active" id="login-tab" role="tab" aria-selected="true" type="button">Entrar</button><button class="tab" id="register-tab" role="tab" aria-selected="false" type="button">Criar conta</button></div>
+        <form id="auth-form" novalidate>
+          <div class="field" id="name-field" hidden><label for="name">Nome completo</label><input id="name" name="name" type="text" autocomplete="name" placeholder="Como podemos te chamar?"><span class="field-hint">Mínimo de 2 caracteres.</span></div>
+          <div class="field" id="email-field" hidden><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" placeholder="voce@exemplo.com"></div>
+          <div class="field"><label for="username">Usuário</label><input id="username" name="username" type="text" autocomplete="username" placeholder="Seu nome de usuário" minlength="3" maxlength="30" required></div>
+          <div class="field"><div class="label-row"><label for="password">Senha</label><span class="field-hint" id="password-hint">Mínimo de 8 caracteres</span></div><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Digite sua senha" required><button type="button" class="password-toggle" id="password-toggle" aria-label="Mostrar senha">Mostrar</button></div></div>
+          <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+          <button class="submit-button" id="submit-button" type="submit"><span id="submit-label">Entrar na plataforma</span><span class="button-arrow">↗</span></button>
+        </form>
+        <p class="switch-copy" id="switch-copy">Ainda não tem uma conta? <button id="switch-mode" type="button">Criar agora</button></p>
+      </div>
 
-  <pre>...</pre>
-
-  <script>
-    const pre = document.querySelector('pre');
-
-    const form = document.getElementById('login-form');
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      
-      const username = form.username.value;
-      const password = form.password.value;
-
-      try {
-        const response = await fetch('/login', { 
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password })
-        });
-
-        const data = await response.json();
-        pre.textContent = response.status + "\n" + JSON.stringify(data, null, 2);
-
-        if (!response.ok) {
-          console.error('Login falhou', data);
-          alert('Login falhou');
-          return;
-        }
-
-        console.log('Login bem-sucedido', data);
-        localStorage.setItem('token', data.token);
-        alert('Login bem-sucedido!');
-        window.location.href = 'registrar.html';
-      } catch (error) {
-        console.error('Erro ao fazer login:', error);
-        alert('Erro ao fazer login');
-      }
-    });
-
-    document.querySelector('button.get-token').addEventListener('click', async () => {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        alert('Por favor, faça login primeiro');
-        return;
-      }
-
-      const response = await fetch(`/token/user`, { 
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      
-      const data = await response.json();
-      pre.textContent = response.status + "\n" + JSON.stringify(data, null, 2);
-
-      if (!response.ok) {
-        console.error('Falha ao obter dados do usuário', data);
-        alert('Token inválido');
-        return;
-      }
-
-      console.log('Dados do usuário obtidos', data);
-    });
-
-    document.querySelector('button.get-users').addEventListener('click', async () => {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        alert('Por favor, faça login primeiro');
-        return;
-      }
-
-      const response = await fetch(`/users`, { 
-        headers: { 'Authorization': `Bearer ${token}` } 
-      });
-
-      const data = await response.json();
-      pre.textContent = response.status + "\n" + JSON.stringify(data, null, 2);
-
-      if (!response.ok) {
-        console.error('Falha ao obter lista de usuários', data);
-        alert('Token inválido');
-        return;
-      }
-
-      console.log('Lista de usuários obtida com sucesso', data);
-    });
-
-    document.querySelector('button.logout').addEventListener('click', async () => {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        alert('Você não está logado');
-        return;
-      }
-
-      const response = await fetch(`/token/logout`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-
-      pre.textContent = response.status;
-
-      if (!response.ok) {
-        console.error('Logout falhou');
-        alert('Logout falhou');
-        return;
-      }
-
-      console.log('Logout bem-sucedido');
-      localStorage.removeItem('token'); 
-      alert('Logout bem-sucedido!');
-    });
-
-  </script>
-  <script src="main.js"></script>
+      <section id="dashboard-view" hidden>
+        <div class="card-heading"><p class="kicker">SESSÃO AUTENTICADA</p><h2>Olá, <span id="welcome-name">usuário</span>.</h2><p>Sua identidade foi validada pelo servidor.</p></div>
+        <div class="profile-panel"><div class="avatar" id="avatar">U</div><div><strong id="profile-name">Usuário</strong><span id="profile-email">email@exemplo.com</span></div><span class="verified">VERIFICADO</span></div>
+        <div class="session-details"><div><span>STATUS DA SESSÃO</span><strong><i class="status-dot"></i> Ativa</strong></div><div><span>MÉTODO</span><strong>JWT + Cookie HttpOnly</strong></div><div><span>IDENTIFICAÇÃO</span><strong id="profile-username">@usuario</strong></div></div>
+        <div class="notice success" id="dashboard-notice" role="status">Autenticação concluída com sucesso.</div>
+        <button class="submit-button logout-button" id="logout-button" type="button"><span>Encerrar sessão</span><span class="button-arrow">↗</span></button>
+      </section>
+      <div class="card-footer"><span>AUTHLAB <span class="footer-muted">· DEMONSTRAÇÃO ACADÊMICA</span></span><span>v2.0.0</span></div>
+    </section>
+  </main>
+  <footer class="page-footer"><span>Desenvolvido para fins educacionais.</span><span>SEGURANÇA · TECNOLOGIA · CONFIANÇA</span></footer>
 </body>
 </html>

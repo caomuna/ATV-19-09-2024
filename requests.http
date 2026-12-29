@@ -1,14 +1,31 @@
-# @name login
-POST http://localhost:4000/token HTTP/1.1
+### Health check
+GET http://localhost:4000/api/health
+
+### Register
+POST http://localhost:4000/api/auth/register
 Content-Type: application/json
 
 {
-  "username": "niel",
-  "password": "123123"
+  "name": "Pessoa Exemplo",
+  "email": "pessoa@example.com",
+  "username": "pessoa",
+  "password": "SenhaForte123"
 }
 
-###
-GET http://localhost:4000/token/{{login.response.body.token}} HTTP/1.1
+### Login (the REST client should retain the Set-Cookie cookie)
+POST http://localhost:4000/api/auth/login
+Content-Type: application/json
 
-###
-DELETE http://localhost:4000/token/{{login.response.body.token}} HTTP/1.1
+{
+  "username": "pessoa",
+  "password": "SenhaForte123"
+}
+
+### Current profile
+GET http://localhost:4000/api/auth/me
+
+### List users (authenticated)
+GET http://localhost:4000/api/users
+
+### Logout
+POST http://localhost:4000/api/auth/logout
